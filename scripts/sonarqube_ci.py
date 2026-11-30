@@ -57,9 +57,14 @@ def main():
         time.sleep(2)
     else:
         raise RuntimeError('SonarQube no entregó resultados a tiempo.')
+    try:
+        hotspots = call('/api/hotspots/search?projectKey=dulce-arte-eva4&ps=100', token=token)
+    except urllib.error.HTTPError as exc:
+        hotspots = {'status': 'unavailable', 'http_status': exc.code,
+                    'error': exc.read().decode('utf-8', errors='replace')}
     results = {
         'issues': call('/api/issues/search?componentKeys=dulce-arte-eva4&ps=500', token=token),
-        'hotspots': call('/api/hotspots/search?projectKey=dulce-arte-eva4&ps=500', token=token),
+        'hotspots': hotspots,
         'quality_gate': call('/api/qualitygates/project_status?projectKey=dulce-arte-eva4', token=token),
         'source_commit': os.getenv('GITHUB_SHA'),
     }
@@ -70,7 +75,7 @@ def main():
                 for issue in results['issues'].get('issues', [])]
     print('SAST_FINDINGS=' + json.dumps(findings[:25], ensure_ascii=True))
     print('SAST_TOTAL=' + str(results['issues'].get('total', len(findings))))
-    print('SAST_HOTSPOTS=' + str(len(results['hotspots'].get('hotspots', []))))
+    print('SAST_HOTSPOTS=' + str(len(hotspots['hotspots']) if 'hotspots' in hotspots else hotspots))
     print('SAST_QUALITY_GATE=' + results['quality_gate']['projectStatus']['status'])
 
 
