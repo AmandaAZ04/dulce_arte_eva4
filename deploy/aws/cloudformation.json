@@ -495,6 +495,38 @@
         ]
       }
     },
+    "FrontendRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+          }
+        ]
+      }
+    },
+    "FrontendProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "FrontendRole"
+          }
+        ]
+      }
+    },
     "Frontend": {
       "Type": "AWS::EC2::Instance",
       "Properties": {
@@ -503,7 +535,7 @@
         },
         "InstanceType": "t3.micro",
         "IamInstanceProfile": {
-          "Ref": "InstanceProfile"
+          "Ref": "FrontendProfile"
         },
         "SubnetId": {
           "Ref": "PublicA"
@@ -933,8 +965,38 @@
     },
     "Alerts": {
       "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "AlertsPolicy": {
+      "Type": "AWS::SNS::TopicPolicy",
       "Properties": {
-        "KmsMasterKeyId": "alias/aws/sns"
+        "Topics": [
+          {
+            "Ref": "Alerts"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "cloudwatch.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "Alerts"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "CpuAlarm": {

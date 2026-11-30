@@ -77,6 +77,10 @@ def generate():
                                                               'Resource': get('Database', 'MasterUserSecret.SecretArn')}]})
     R['BootstrapPolicy']['Condition'] = 'BootstrapEnabled'
     add('InstanceProfile', 'AWS::IAM::InstanceProfile', Roles=[ref('InstanceRole')])
+    add('FrontendRole', 'AWS::IAM::Role',
+        AssumeRolePolicyDocument={'Version': '2012-10-17', 'Statement': [{'Effect': 'Allow', 'Principal': {'Service': 'ec2.amazonaws.com'}, 'Action': 'sts:AssumeRole'}]},
+        ManagedPolicyArns=[sub('arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore')])
+    add('FrontendProfile', 'AWS::IAM::InstanceProfile', Roles=[ref('FrontendRole')])
     # Sin SSH ni claves persistentes. Administración mediante SSM.
     for name, sg, role in [('Frontend', 'FrontendSG', 'frontend'), ('Backend', 'BackendSG', 'backend')]:
         userdata = '''#!/bin/bash
@@ -112,7 +116,7 @@ systemctl restart nginx
 # Activar la API con configure_backend.py después de conocer el dominio CloudFront.
 '''
         add(name, 'AWS::EC2::Instance', ImageId=ref('UbuntuAmi'), InstanceType='t3.micro',
-            IamInstanceProfile=ref('InstanceProfile'), SubnetId=ref('PublicA'), SecurityGroupIds=[ref(sg)],
+            IamInstanceProfile=ref('FrontendProfile' if role == 'frontend' else 'InstanceProfile'), SubnetId=ref('PublicA'), SecurityGroupIds=[ref(sg)],
             MetadataOptions={'HttpTokens': 'required', 'HttpEndpoint': 'enabled'},
             BlockDeviceMappings=[{'DeviceName': '/dev/sda1', 'Ebs': {'VolumeSize': 12, 'VolumeType': 'gp3', 'Encrypted': True, 'DeleteOnTermination': True}}],
             Tags=[{'Key': 'Name', 'Value': sub('${AWS::StackName}-'+role)}], UserData={'Fn::Base64': sub(userdata)})
@@ -167,7 +171,10 @@ systemctl restart nginx
         {'Sid': 'CloudFrontOnly', 'Effect': 'Allow', 'Principal': {'Service': 'cloudfront.amazonaws.com'}, 'Action': 's3:GetObject',
          'Resource': sub('${Assets.Arn}/static/*'), 'Condition': {'StringEquals': {'AWS:SourceArn': sub('arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}')}}},
     ]})
-    add('Alerts', 'AWS::SNS::Topic', KmsMasterKeyId='alias/aws/sns')
+    add('Alerts', 'AWS::SNS::Topic')
+    add('AlertsPolicy', 'AWS::SNS::TopicPolicy', Topics=[ref('Alerts')], PolicyDocument={'Version': '2012-10-17', 'Statement': [
+        {'Effect': 'Allow', 'Principal': {'Service': 'cloudwatch.amazonaws.com'}, 'Action': 'sns:Publish', 'Resource': ref('Alerts'),
+         'Condition': {'StringEquals': {'aws:SourceAccount': ref('AWS::AccountId')}}}]})
     add('CpuAlarm', 'AWS::CloudWatch::Alarm', AlarmDescription='CPU backend mayor que 80% durante 10 minutos',
         Namespace='AWS/EC2', MetricName='CPUUtilization', Dimensions=[{'Name': 'InstanceId', 'Value': ref('Backend')}],
         Statistic='Average', Period=300, EvaluationPeriods=2, Threshold=80, ComparisonOperator='GreaterThanThreshold',

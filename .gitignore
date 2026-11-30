@@ -18,3 +18,4 @@ evidencias/raw/
 .coverage
 coverage.xml
 __pycache__/
+.scannerwork/

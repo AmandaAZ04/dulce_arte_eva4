@@ -1,0 +1,68 @@
+name: SonarQube y ZAP
+on:
+  push:
+    branches: [main]
+    paths: ['api/**', 'dulce_arte/**', 'sonar-project.properties', 'scripts/sonarqube_ci.py', '.github/workflows/seguridad.yml']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'URL HTTPS de TU despliegue para ZAP Baseline; dejar vacío para ejecutar solo SAST'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  sonarqube:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Iniciar SonarQube local y efímero
+        run: |
+          sudo sysctl -w vm.max_map_count=524288
+          docker run -d --name sonarqube -p 127.0.0.1:9000:9000 sonarqube:community
+      - name: Analizar y exportar hallazgos
+        run: python scripts/sonarqube_ci.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sonarqube-resultados
+          path: evidencias/raw/sonarqube
+      - if: failure()
+        run: docker logs sonarqube --tail 120
+  zap:
+    if: github.event_name == 'workflow_dispatch' && inputs.target != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ZAP_TARGET: ${{ inputs.target }}
+      AUTHORIZED_TARGET: ${{ vars.DAST_AUTHORIZED_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar alcance autorizado
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          target=os.environ['ZAP_TARGET']
+          allowed=os.environ['AUTHORIZED_TARGET']
+          assert allowed and target.rstrip('/') == allowed.rstrip('/'), 'Configurar DAST_AUTHORIZED_URL con la URL propia revisada'
+          assert urlparse(target).scheme == 'https', 'Usar HTTPS'
+          PY
+      - name: ZAP Baseline pasivo
+        run: |
+          mkdir -p evidencias/raw/zap
+          chmod 777 evidencias/raw/zap
+          set +e
+          docker run --rm -v "$PWD/evidencias/raw/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t "$ZAP_TARGET" -m 1 -T 5 -r zap.html -J zap.json
+          result=$?
+          echo "$result" > evidencias/raw/zap/exit-code.txt
+          if [ "$result" -gt 2 ]; then exit "$result"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-resultados
+          path: evidencias/raw/zap
