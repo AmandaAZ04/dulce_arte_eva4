@@ -46,12 +46,13 @@ def generate():
     add('DatabaseSG', 'AWS::EC2::SecurityGroup', GroupDescription='PostgreSQL solo desde backend', VpcId=ref('Vpc'),
         SecurityGroupIngress=[{'IpProtocol': 'tcp', 'FromPort': 5432, 'ToPort': 5432, 'SourceSecurityGroupId': ref('BackendSG')}])
     add('DbSubnets', 'AWS::RDS::DBSubnetGroup', DBSubnetGroupDescription='RDS sin acceso publico', SubnetIds=[ref('PrivateA'), ref('PrivateB')])
-    add('DbParameters', 'AWS::RDS::DBParameterGroup', Description='Forzar TLS PostgreSQL', Family='postgres16', Parameters={'rds.force_ssl': '1'})
-    add('Database', 'AWS::RDS::DBInstance', Engine='postgres', EngineVersion=ref('PostgresVersion'), DBInstanceClass='db.t4g.micro', DBName='dulce_arte',
+    # AWS elige una versión disponible con su grupo de parámetros compatible.
+    # El cliente exige TLS verify-full; no depende de una versión menor retirada.
+    add('Database', 'AWS::RDS::DBInstance', Engine='postgres', DBInstanceClass='db.t4g.micro', DBName='dulce_arte',
         MasterUsername='dulce_owner', ManageMasterUserPassword=True, AllocatedStorage='20', StorageType='gp3',
         StorageEncrypted=True, PubliclyAccessible=False, MultiAZ=False, BackupRetentionPeriod=7,
         PreferredBackupWindow='04:00-04:30', PreferredMaintenanceWindow='sun:05:00-sun:05:30',
-        DBSubnetGroupName=ref('DbSubnets'), DBParameterGroupName=ref('DbParameters'),
+        DBSubnetGroupName=ref('DbSubnets'),
         VPCSecurityGroups=[ref('DatabaseSG')], AutoMinorVersionUpgrade=True,
         EnableCloudwatchLogsExports=['postgresql'], CopyTagsToSnapshot=True)
     # Evita que una eliminación accidental de la pila destruya los datos.
@@ -187,8 +188,9 @@ systemctl restart nginx
     }.items()}
     return {'AWSTemplateFormatVersion': '2010-09-09', 'Description': 'Dulce Arte EVA4 - revisar costos y permisos antes de crear',
             'Parameters': {
-                'UbuntuAmi': {'Type': 'AWS::EC2::Image::Id', 'Description': 'Ubuntu 24.04 LTS amd64 oficial en la region'},
-                'PostgresVersion': {'Type': 'String', 'AllowedPattern': '16[.][0-9]+', 'Description': 'Version PostgreSQL 16 disponible en la region'},
+                'UbuntuAmi': {'Type': 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>',
+                              'Default': '/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id',
+                              'Description': 'Ubuntu 24.04 LTS amd64 oficial, resuelto por SSM'},
                 'CloudFrontPrefixList': {'Type': 'String', 'AllowedPattern': 'pl-[a-f0-9]+', 'Description': 'com.amazonaws.global.cloudfront.origin-facing'},
                 'SourceRepository': {'Type': 'String', 'Default': 'https://github.com/AmandaAZ04/dulce_arte_eva4.git', 'AllowedPattern': 'https://github.com/AmandaAZ04/dulce_arte_eva4[.]git'},
                 'SourceRef': {'Type': 'String', 'AllowedPattern': '[a-f0-9]{40}', 'Description': 'Commit exacto revisado y publicado'},

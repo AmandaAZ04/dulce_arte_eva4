@@ -1,0 +1,19 @@
+{
+  "source_commit": "6e34571a19d21ca47bacc1129a009c6c4f12c379",
+  "run_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46532390412",
+  "database": "PostgreSQL 16 (CI, no RDS)",
+  "tests": 41,
+  "result": "passed",
+  "checks": [
+    "Django check",
+    "makemigrations --check --dry-run",
+    "CRUD, permisos, JWT, CSRF, revocación, concurrencia",
+    "exportación de seis páginas frontend",
+    "cfn-lint CloudFormation",
+    "sintaxis JavaScript"
+  ],
+  "lines": [
+    "2026-11-30T23:00:14.5083973Z Ran 41 tests in 22.081s",
+    "2026-11-30T23:00:14.5084882Z OK"
+  ]
+}

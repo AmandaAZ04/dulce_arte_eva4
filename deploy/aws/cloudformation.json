@@ -3,13 +3,9 @@
   "Description": "Dulce Arte EVA4 - revisar costos y permisos antes de crear",
   "Parameters": {
     "UbuntuAmi": {
-      "Type": "AWS::EC2::Image::Id",
-      "Description": "Ubuntu 24.04 LTS amd64 oficial en la region"
-    },
-    "PostgresVersion": {
-      "Type": "String",
-      "AllowedPattern": "16[.][0-9]+",
-      "Description": "Version PostgreSQL 16 disponible en la region"
+      "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+      "Default": "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id",
+      "Description": "Ubuntu 24.04 LTS amd64 oficial, resuelto por SSM"
     },
     "CloudFrontPrefixList": {
       "Type": "String",
@@ -283,23 +279,10 @@
         ]
       }
     },
-    "DbParameters": {
-      "Type": "AWS::RDS::DBParameterGroup",
-      "Properties": {
-        "Description": "Forzar TLS PostgreSQL",
-        "Family": "postgres16",
-        "Parameters": {
-          "rds.force_ssl": "1"
-        }
-      }
-    },
     "Database": {
       "Type": "AWS::RDS::DBInstance",
       "Properties": {
         "Engine": "postgres",
-        "EngineVersion": {
-          "Ref": "PostgresVersion"
-        },
         "DBInstanceClass": "db.t4g.micro",
         "DBName": "dulce_arte",
         "MasterUsername": "dulce_owner",
@@ -314,9 +297,6 @@
         "PreferredMaintenanceWindow": "sun:05:00-sun:05:30",
         "DBSubnetGroupName": {
           "Ref": "DbSubnets"
-        },
-        "DBParameterGroupName": {
-          "Ref": "DbParameters"
         },
         "VPCSecurityGroups": [
           {

@@ -45,6 +45,7 @@ def main():
     destination.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
     os.chmod(destination, 0o640)
     import grp
+    os.chown(destination.parent, 0, grp.getgrnam('www-data').gr_gid)
     os.chown(destination, 0, grp.getgrnam('www-data').gr_gid)
     print('Configuración escrita; no se han registrado secretos. Revocar permiso bootstrap tras verificar.')
 

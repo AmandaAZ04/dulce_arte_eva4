@@ -39,6 +39,7 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python -m coverage run --source=api,dulce_arte manage.py test api --verbosity 2
+      - run: mkdir -p evidencias && python manage.py evidencia_hash > evidencias/hash.json
       - if: always()
         run: python -m coverage xml
       - run: python scripts/build_frontend.py
@@ -51,4 +52,5 @@ jobs:
           name: validacion-y-frontend
           path: |
             coverage.xml
+            evidencias/hash.json
             frontend/dist

@@ -44,7 +44,8 @@ def main():
     environment = dict(os.environ, SONAR_TOKEN=token, SONAR_HOST_URL=BASE)
     subprocess.run(['docker', 'run', '--rm', '--network', 'host', '--user', f'{os.getuid()}:{os.getgid()}',
                     '-e', 'SONAR_USER_HOME=/tmp/.sonar', '-e', 'SONAR_TOKEN', '-e', 'SONAR_HOST_URL',
-                    '-v', f'{ROOT}:/usr/src', 'sonarsource/sonar-scanner-cli:latest'],
+                    '-v', f'{ROOT}:/usr/src', 'sonarsource/sonar-scanner-cli:latest',
+                    '-Dsonar.working.directory=/usr/src/.scannerwork'],
                    cwd=ROOT, env=environment, check=True)
     info = dict(line.split('=', 1) for line in (ROOT / '.scannerwork/report-task.txt').read_text().splitlines() if '=' in line)
     for _ in range(90):
