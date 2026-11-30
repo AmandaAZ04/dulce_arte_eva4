@@ -1,2 +1,64 @@
-# dulce_arte_eva4
-Dulce Arte - Evaluación 4 de Backend: Django REST Framework, JWT, frontend separado y arquitectura AWS.
+# Dulce Arte - Evaluación 4
+
+Proyecto de Amanda Angélica Álvarez Álvarez, IEC-N4-C1, 2026.
+
+Continuación independiente de [`dulce_arte_backend`](https://github.com/AmandaAZ04/dulce_arte_backend), tomado del commit `aaa27151d02a82274318a08cf74b75c4587cabe4`. Conserva vitrina, cotizaciones, cocina, inventario, Webpay de integración y retiros con QR. El repositorio anterior permanece separado.
+
+## Cambios de la EVA 4
+
+- Autenticación JWT con Simple JWT: Bearer para clientes HTTP y cookies HttpOnly para la web; CSRF en operaciones autenticadas por cookie.
+- Tokens de acceso de cinco minutos, renovación con rotación y lista de revocación.
+- Frontend exportable a HTML/JS/CSS para una EC2 diferente del backend.
+- RDS PostgreSQL con TLS `verify-full`; contraseñas protegidas con PBKDF2 de Django.
+- Configuración para estáticos S3 privados, documentación OpenAPI y Swagger protegido.
+- Pruebas de permisos, CRUD, renovación, hashing y protección del origen.
+- Scripts y documentación de despliegue, rate limit, SAST, DAST y evidencias.
+
+## Ejecución local
+
+Python 3.12, PostgreSQL 16 o superior. Crear un entorno virtual e instalar:
+
+```sh
+python -m pip install -r requirements-eva4.txt
+```
+
+Copiar `.env.example` a `.env` y configurar secretos y PostgreSQL local. Para producción usar los campos de `.env.eva4.example`; no subir `.env` a GitHub.
+
+```sh
+python manage.py migrate
+python manage.py cargar_demo
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Durante desarrollo local Django puede servir la interfaz existente. El despliegue distribuido sirve `frontend/dist` desde otra EC2 y dirige `/api/*` a API Gateway.
+
+```sh
+python scripts/build_frontend.py
+python manage.py test api --verbosity 2
+python manage.py evidencia_hash
+```
+
+Las pruebas de concurrencia requieren PostgreSQL. `dulce_arte.test_settings` permite ejecutar `api.test_eva4` con SQLite como verificación rápida; no acredita RDS.
+
+## API
+
+| Ruta | Uso |
+| --- | --- |
+| `GET/POST /api/cuenta/` | Consultar sesión JWT, login, registro y logout web con CSRF |
+| `POST /api/auth/refresh/` | Renovar cookies JWT con CSRF |
+| `POST /api/token/` | Obtener access/refresh con username y password para pruebas HTTP |
+| `POST /api/token/refresh/` | Renovar un refresh Bearer |
+| `/api/recetas/` | Catálogo y CRUD autorizado para el equipo |
+| `/api/insumos/` | CRUD del equipo; stock se ajusta mediante una operación auditable |
+| `/api/pedidos/` | Pedidos propios del cliente; el equipo gestiona todos |
+| `/api/movimientos/` | Historial de movimientos, solo equipo |
+| `GET /api/evidencia/persistencia/` | Motor, conteos y TLS real, solo equipo |
+| `/api/docs/` | Swagger, solo equipo |
+| `GET /api/health/` | Comprobación mínima y prueba de throttling |
+
+Entidades relacionadas: usuario, receta, insumo, ingrediente de receta, pedido, material de pedido, historial, movimiento y pago. Insumos y recetas admiten GET/POST/PUT/PATCH/DELETE; pedidos y movimientos conservan las restricciones del negocio.
+
+## Estado y evidencias
+
+Consultar `docs/estado.md` y `evidencias/README.md`. Una plantilla de infraestructura o un workflow preparado no equivale a un despliegue ni a un análisis ejecutado. Los resultados verificables se incorporan a medida que se realizan las pruebas.

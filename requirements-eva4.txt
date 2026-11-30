@@ -1,0 +1,6 @@
+-r requirements.txt
+djangorestframework-simplejwt>=5.5.1,<6
+drf-spectacular>=0.28,<1
+django-storages[s3]>=1.14.6,<2
+gunicorn>=23,<24
+coverage>=7.10,<8
