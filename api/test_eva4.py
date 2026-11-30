@@ -24,6 +24,7 @@ class SeguridadEVA4Tests(TestCase):
         result = self.client.post('/api/cuenta/', {'email': 'staff@example.com' if team else 'cliente@example.com',
                                   'password': self.secret}, format='json', **headers)
         self.assertEqual(result.status_code, 200, result.content)
+        headers['HTTP_X_CSRFTOKEN'] = self.client.get('/api/cuenta/', **({'HTTP_X_DULCE_ROL': 'equipo'} if team else {})).json()['csrfToken']
         return headers
 
     def test_password_hash_and_unique_salt(self):

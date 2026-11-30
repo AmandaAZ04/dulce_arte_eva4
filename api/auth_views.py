@@ -1,5 +1,5 @@
 """Acceso web con JWT sin guardar tokens en localStorage."""
-from django.contrib.auth import authenticate, get_user_model, logout
+from django.contrib.auth import authenticate, get_user_model, logout, login
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
@@ -43,6 +43,8 @@ class CuentaJWTView(APIView):
         return [] if self.request.method == 'GET' else super().get_throttles()
 
     def get(self, request):
+        if not request.user.is_authenticated and request.COOKIES.get(cookie_name(request, 'refresh')):
+            return Response({'detail': 'Renueva la sesión.'}, status=401)
         response = Response({'usuario': usuario_data(request.user), 'csrfToken': get_token(request)})
         response['Cache-Control'] = 'no-store'
         return response
@@ -95,6 +97,9 @@ class CuentaJWTView(APIView):
             if bool(user.is_staff) != team:
                 return Response({'detail': 'Selecciona el tipo de cuenta correcto.'}, status=403)
         refresh = RefreshToken.for_user(user)
+        # Compatibilidad con las plantillas Django al desarrollar localmente.
+        # La API de producción autentica exclusivamente con JWT.
+        login(request, user)
         response = Response({'usuario': usuario_data(user)})
         response['Cache-Control'] = 'no-store'
         set_tokens(response, request, refresh.access_token, refresh)
@@ -106,6 +111,9 @@ class RenovarCookieView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_scope = 'refresh'
+
+    def get_authenticate_header(self, request):
+        return 'Bearer realm="api"'
 
     def post(self, request):
         raw = request.COOKIES.get(cookie_name(request, 'refresh'))

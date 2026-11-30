@@ -42,6 +42,8 @@ jobs:
       - if: always()
         run: python -m coverage xml
       - run: python scripts/build_frontend.py
+      - run: python deploy/aws/generate_template.py
+      - run: python -m pip install cfn-lint && cfn-lint deploy/aws/cloudformation.json
       - run: node --check static/dulce/app.js && node --check static/dulce/equipo.js
       - uses: actions/upload-artifact@v4
         if: always()

@@ -102,7 +102,7 @@ class NegocioTests(TestCase):
         p=self.order();self.api.force_authenticate(None)
         r=self.api.get(f'/api/seguimiento/{p.token}/')
         self.assertEqual(r.status_code,200);self.assertNotIn('telefono',r.data);self.assertNotIn('cliente_email',r.data)
-        self.assertEqual(self.api.post('/api/pedidos/retirar/',{'token':str(p.token),'pagado':True},format='json').status_code,403)
+        self.assertEqual(self.api.post('/api/pedidos/retirar/',{'token':str(p.token),'pagado':True},format='json').status_code,401)
     def test_fecha_y_cantidad_invalidas(self):
         data=payload(self);data['receta']=self.recipe.pk;data['solicitud']=str(data['solicitud']);data['retiro']=timezone.now().isoformat();data['cantidad']=0
         self.assertEqual(self.api.post('/api/pedidos/',data,format='json').status_code,400)
@@ -245,7 +245,7 @@ class ConcurrenciaTests(TransactionTestCase):
                 services.crear_pedido(self.client_user,payload(self))
                 return True
             except ValidationError: return False
-            finally: close_old_connections()
+            finally: connection.close()
         with ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(lambda _:buy(),range(2)))
         self.assertEqual(sorted(results),[False,True]);self.flour.refresh_from_db();self.assertEqual(self.flour.reservado,300)
     def test_dos_cocineros_no_descuentan_doble(self):
@@ -254,7 +254,7 @@ class ConcurrenciaTests(TransactionTestCase):
         def cook():
             close_old_connections();barrier.wait()
             try: return services.cambiar_estado(p.pk,self.staff,'PREPARACION').estado
-            finally: close_old_connections()
+            finally: connection.close()
         with ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(lambda _:cook(),range(2)))
         self.assertEqual(results,['PREPARACION','PREPARACION']);self.flour.refresh_from_db()
         self.assertEqual(self.flour.stock,700);self.assertEqual(Movimiento.objects.filter(pedido=p).count(),1)
