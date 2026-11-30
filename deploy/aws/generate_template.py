@@ -46,8 +46,8 @@ def generate():
     add('DatabaseSG', 'AWS::EC2::SecurityGroup', GroupDescription='PostgreSQL solo desde backend', VpcId=ref('Vpc'),
         SecurityGroupIngress=[{'IpProtocol': 'tcp', 'FromPort': 5432, 'ToPort': 5432, 'SourceSecurityGroupId': ref('BackendSG')}])
     add('DbSubnets', 'AWS::RDS::DBSubnetGroup', DBSubnetGroupDescription='RDS sin acceso publico', SubnetIds=[ref('PrivateA'), ref('PrivateB')])
-    # AWS elige una versión disponible con su grupo de parámetros compatible.
-    # El cliente exige TLS verify-full; no depende de una versión menor retirada.
+    # AWS elige una versi�n disponible con su grupo de par�metros compatible.
+    # El cliente exige TLS verify-full; no depende de una versi�n menor retirada.
     add('Database', 'AWS::RDS::DBInstance', Engine='postgres', DBInstanceClass='db.t4g.micro', DBName='dulce_arte',
         MasterUsername='dulce_owner', ManageMasterUserPassword=True, AllocatedStorage='20', StorageType='gp3',
         StorageEncrypted=True, PubliclyAccessible=False, MultiAZ=False, BackupRetentionPeriod=7,
@@ -55,7 +55,7 @@ def generate():
         DBSubnetGroupName=ref('DbSubnets'),
         VPCSecurityGroups=[ref('DatabaseSG')], AutoMinorVersionUpgrade=True,
         EnableCloudwatchLogsExports=['postgresql'], CopyTagsToSnapshot=True)
-    # Evita que una eliminación accidental de la pila destruya los datos.
+    # Evita que una eliminaci�n accidental de la pila destruya los datos.
     R['Database'].update(DeletionPolicy='Snapshot', UpdateReplacePolicy='Snapshot')
     for name in ['AppSecret', 'OriginSecret']:
         add(name, 'AWS::SecretsManager::Secret', GenerateSecretString={'SecretStringTemplate': '{}', 'GenerateStringKey': 'key',
@@ -82,7 +82,7 @@ def generate():
         AssumeRolePolicyDocument={'Version': '2012-10-17', 'Statement': [{'Effect': 'Allow', 'Principal': {'Service': 'ec2.amazonaws.com'}, 'Action': 'sts:AssumeRole'}]},
         ManagedPolicyArns=[sub('arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore')])
     add('FrontendProfile', 'AWS::IAM::InstanceProfile', Roles=[ref('FrontendRole')])
-    # Sin SSH ni claves persistentes. Administración mediante SSM.
+    # Sin SSH ni claves persistentes. Administraci�n mediante SSM.
     for name, sg, role in [('Frontend', 'FrontendSG', 'frontend'), ('Backend', 'BackendSG', 'backend')]:
         userdata = '''#!/bin/bash
 set -euo pipefail
@@ -114,7 +114,7 @@ cp deploy/aws/backend-nginx.conf /etc/nginx/sites-available/dulce
 ln -sf /etc/nginx/sites-available/dulce /etc/nginx/sites-enabled/default
 nginx -t
 systemctl restart nginx
-# Activar la API con configure_backend.py después de conocer el dominio CloudFront.
+# Activar la API con configure_backend.py despu�s de conocer el dominio CloudFront.
 '''
         add(name, 'AWS::EC2::Instance', ImageId=ref('UbuntuAmi'), InstanceType='t3.micro',
             IamInstanceProfile=ref('FrontendProfile' if role == 'frontend' else 'InstanceProfile'), SubnetId=ref('PublicA'), SecurityGroupIds=[ref(sg)],
@@ -149,7 +149,7 @@ systemctl restart nginx
     R['Stage']['DependsOn'] = ['ApiRoute', 'HealthRoute']
     add('Oac', 'AWS::CloudFront::OriginAccessControl', OriginAccessControlConfig={
         'Name': sub('${AWS::StackName}-assets'), 'OriginAccessControlOriginType': 's3', 'SigningBehavior': 'always', 'SigningProtocol': 'sigv4'})
-    no_cache = '413f160d-6f11-4b8b-a828-2b43235e1d56'
+    no_cache = '4135ea2d-6df8-44a3-9df3-4b5a84be39ad'
     optimized = '658327ea-f89d-4fab-a63d-7e88639e58f6'
     all_except_host = 'b689b0a8-53d0-40ab-baf2-68738e2966ac'
     add('Distribution', 'AWS::CloudFront::Distribution', DistributionConfig={
@@ -204,3 +204,4 @@ if __name__ == '__main__':
     path = HERE / 'cloudformation.json'
     path.write_text(json.dumps(template, indent=2), encoding='utf-8')
     print(f'{len(template["Resources"])} recursos definidos. No se han creado servicios AWS.')
+
