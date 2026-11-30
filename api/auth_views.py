@@ -9,6 +9,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -16,7 +17,7 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-from .authentication import cookie_name, set_tokens, clear_tokens
+from .authentication import CookieJWTAuthentication, cookie_name, set_tokens, clear_tokens
 
 
 def usuario_data(user):
@@ -35,6 +36,8 @@ class CuentaSerializer(serializers.Serializer):
 
 @method_decorator(csrf_protect, name='dispatch')
 class CuentaJWTView(APIView):
+    # Un access expirado no debe impedir iniciar sesión con credenciales válidas.
+    authentication_classes = []
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'auth'
@@ -43,9 +46,14 @@ class CuentaJWTView(APIView):
         return [] if self.request.method == 'GET' else super().get_throttles()
 
     def get(self, request):
-        if not request.user.is_authenticated and request.COOKIES.get(cookie_name(request, 'refresh')):
+        try:
+            authenticated = CookieJWTAuthentication().authenticate(request)
+        except AuthenticationFailed:
             return Response({'detail': 'Renueva la sesión.'}, status=401)
-        response = Response({'usuario': usuario_data(request.user), 'csrfToken': get_token(request)})
+        user = authenticated[0] if authenticated else None
+        if not user and request.COOKIES.get(cookie_name(request, 'refresh')):
+            return Response({'detail': 'Renueva la sesión.'}, status=401)
+        response = Response({'usuario': usuario_data(user), 'csrfToken': get_token(request)})
         response['Cache-Control'] = 'no-store'
         return response
 
@@ -143,6 +151,5 @@ class CsrfView(APIView):
 
     def get(self, request):
         response = Response({'csrfToken': get_token(request)})
-        clear_tokens(response, request)
         response['Cache-Control'] = 'no-store'
         return response

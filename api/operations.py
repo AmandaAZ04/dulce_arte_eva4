@@ -15,7 +15,7 @@ class GatewayOriginMiddleware:
 
     def __call__(self, request):
         expected = settings.GATEWAY_ORIGIN_SECRET
-        if expected and not hmac.compare_digest(request.headers.get('X-Dulce-Origin', ''), expected):
+        if expected and not hmac.compare_digest(request.headers.get('X-Dulce-Origin', '').encode('utf-8'), expected.encode('utf-8')):
             return JsonResponse({'detail': 'Acceso mediante API Gateway requerido.'}, status=403)
         return self.get_response(request)
 

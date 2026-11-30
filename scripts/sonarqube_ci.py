@@ -35,7 +35,8 @@ def main():
         time.sleep(2)
     else:
         raise RuntimeError('SonarQube no inició dentro del plazo.')
-    password = secrets.token_urlsafe(32)
+    # Satisfy SonarQube's complexity requirements deterministically.
+    password = 'Aa1!' + secrets.token_urlsafe(32)
     print('::add-mask::' + password, flush=True)
     call('/api/users/change_password', data={'login': 'admin', 'previousPassword': 'admin', 'password': password})
     token = call('/api/user_tokens/generate', password=password, data={'name': 'ephemeral-ci'})['token']

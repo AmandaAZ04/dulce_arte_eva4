@@ -83,7 +83,19 @@ class SeguridadEVA4Tests(TestCase):
         self.assertEqual(self.client.get('/api/pedidos/').status_code, 200)
         self.assertEqual(self.client.get('/api/insumos/').status_code, 403)
 
+    def test_csrf_get_does_not_log_out_and_stale_access_does_not_block_login(self):
+        self.login()
+        self.assertEqual(self.client.get('/api/auth/csrf/').status_code, 200)
+        self.assertTrue(self.client.get('/api/cuenta/').json()['usuario'])
+        self.client.cookies['dulce_access'] = 'invalid-old-access'
+        self.assertEqual(self.client.get('/api/cuenta/').status_code, 401)
+        csrf = self.client.get('/api/auth/csrf/').json()['csrfToken']
+        result = self.client.post('/api/cuenta/', {'email': self.user.email, 'password': self.secret},
+                                  format='json', HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(result.status_code, 200)
+
     @override_settings(GATEWAY_ORIGIN_SECRET='a' * 48)
     def test_gateway_origin_cannot_be_bypassed(self):
         self.assertEqual(self.client.get('/api/health/').status_code, 403)
+        self.assertEqual(self.client.get('/api/health/', HTTP_X_DULCE_ORIGIN='origen-no-válido').status_code, 403)
         self.assertEqual(self.client.get('/api/health/', HTTP_X_DULCE_ORIGIN='a' * 48).status_code, 200)
