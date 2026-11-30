@@ -1,0 +1,19 @@
+{
+  "source_commit": "6fb06bec62210a64f4ca114c4bdd9cdb378b711e",
+  "run_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46536165837",
+  "issues_total": 1,
+  "hotspots_total": 0,
+  "quality_gate": "OK",
+  "issues": [
+    {
+      "key": "ff346480-1aab-44f2-8958-ee878fea8da4",
+      "rule": "python:S4502",
+      "severity": "CRITICAL",
+      "component": "dulce-arte-eva4:api/payment_views.py",
+      "line": 73,
+      "message": "Make sure disabling CSRF protection is safe here.",
+      "type": "VULNERABILITY"
+    }
+  ],
+  "decision": "Excepción CSRF del callback externo Webpay revisada y mantenida; no se presenta como vulnerabilidad resuelta ni como ausencia total de observaciones."
+}

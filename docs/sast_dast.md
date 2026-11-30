@@ -19,6 +19,10 @@ Se mantiene `csrf_exempt` únicamente en este callback, con explicación en el c
 
 Las pruebas cubren un retorno autorizado y el rechazo de un token desconocido sin consultar el gateway. La revisión debe ampliarse si cambia el contrato del proveedor, se usa Webpay productivo o se modifica la validación del importe.
 
+### Verificación posterior de SAST
+
+La ejecución https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46536165837 analizó el commit `6fb06bec62210a64f4ca114c4bdd9cdb378b711e`: **1 observación, 0 hotspots y Quality Gate OK**. Las seis observaciones S3752 desaparecieron. S4502 permanece visible en el retorno de Webpay, con la revisión anterior; no se declara eliminado el riesgo solo porque el gate aprobó. Resumen: `evidencias/sonarqube_revision.json`. Las 44 pruebas de ese commit aprobaron: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46536165958 .
+
 ## DAST
 
 **Pendiente de despliegue funcional.** No se ha ejecutado ZAP contra una URL ajena ni se inventan resultados. El workflow exige que la URL HTTPS coincida con la variable `DAST_AUTHORIZED_URL` de este repositorio.

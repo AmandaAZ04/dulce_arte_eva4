@@ -4,11 +4,11 @@ Entregar las evidencias numeradas y accesibles antes de la defensa. No publicar 
 
 | ID | Evidencia | Comprobación requerida |
 | --- | --- | --- |
-| E01 | `validacion_ci.json` | Ejecución real, commit, 41 pruebas PostgreSQL y resultado |
+| E01 | `validacion_ci.json` | Ejecución real, commit, 44 pruebas PostgreSQL y resultado |
 | E02 | Frontend y API | Operación CRUD visible, JSON, código HTTP y consulta del registro |
 | E03 | Dos EC2 | Instancias diferentes, frontend servido y API operativa |
 | E04 | JWT y permisos | Login, cookie HttpOnly o Bearer oculto, recurso permitido y denegación a otro usuario |
-| E05 | SonarQube | Ejecución, alcance, resultado y hallazgo con corrección o justificación |
+| E05 | `sonarqube_inicial.json`, `sonarqube_revision.json` | Dos ejecuciones reales: siete observaciones iniciales, seis corregidas y excepción Webpay revisada; explicación en `docs/sast_dast.md` |
 | E06 | ZAP | Informe HTML/JSON del despliegue propio y análisis de una alerta o ausencia de hallazgos |
 | E07 | API Gateway | Integración, configuración 2/s y ráfaga 5, prueba real 200/429 |
 | E08 | RDS | Motor, SG 5432, cifrado en reposo, consulta de persistencia y TLS |
