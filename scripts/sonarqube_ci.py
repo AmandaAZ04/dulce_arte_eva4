@@ -1,5 +1,6 @@
 """SonarQube real y efímero en CI. Sus resultados se guardan como evidencias."""
 import base64
+import http.client
 import json
 import os
 from pathlib import Path
@@ -29,7 +30,7 @@ def main():
         try:
             if call('/api/system/status').get('status') == 'UP':
                 break
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.HTTPException):
             pass
         time.sleep(2)
     else:
