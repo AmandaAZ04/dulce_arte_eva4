@@ -26,7 +26,7 @@ def main():
     for arguments in [['manage.py', 'migrate', '--noinput'], ['manage.py', 'cargar_demo'],
                       ['manage.py', 'collectstatic', '--noinput'], ['manage.py', 'check', '--deploy']]:
         subprocess.run([python, *arguments], cwd=ROOT, check=True)
-    # Programar purga de refresh expirados evita crecimiento ilimitado de la lista.
+    # El servicio no necesita escribir en el código ni en sus secretos.
     Path('/etc/systemd/system/dulce-arte.service').write_text('''[Unit]
 Description=Dulce Arte API EVA4
 After=network-online.target

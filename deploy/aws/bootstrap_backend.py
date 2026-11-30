@@ -30,8 +30,14 @@ def main():
                 cursor.execute(sql.SQL('CREATE ROLE dulce_app LOGIN PASSWORD {}').format(sql.Literal(db_password)))
             else:
                 cursor.execute(sql.SQL('ALTER ROLE dulce_app PASSWORD {}').format(sql.Literal(db_password)))
-            cursor.execute('ALTER DATABASE dulce_arte OWNER TO dulce_app')
-            cursor.execute('ALTER SCHEMA public OWNER TO dulce_app')
+            # RDS's administrator is not a PostgreSQL superuser. PostgreSQL 16+
+            # requires SET ROLE membership to transfer ownership to this role.
+            cursor.execute(sql.SQL('GRANT dulce_app TO {} WITH SET TRUE').format(sql.Identifier(owner['username'])))
+            try:
+                cursor.execute('ALTER DATABASE dulce_arte OWNER TO dulce_app')
+                cursor.execute('ALTER SCHEMA public OWNER TO dulce_app')
+            finally:
+                cursor.execute(sql.SQL('REVOKE dulce_app FROM {}').format(sql.Identifier(owner['username'])))
             cursor.execute('REVOKE CREATE ON SCHEMA public FROM PUBLIC')
     values = {
         'DJANGO_SECRET_KEY': app, 'GATEWAY_ORIGIN_SECRET': origin,

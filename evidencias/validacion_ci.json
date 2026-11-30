@@ -1,8 +1,8 @@
 {
-  "source_commit": "6e34571a19d21ca47bacc1129a009c6c4f12c379",
-  "run_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46532390412",
+  "source_commit": "d5b8847e7d8236966c29a065984b40c12844662a",
+  "run_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46535452706",
   "database": "PostgreSQL 16 (CI, no RDS)",
-  "tests": 41,
+  "tests": 42,
   "result": "passed",
   "checks": [
     "Django check",
@@ -13,7 +13,7 @@
     "sintaxis JavaScript"
   ],
   "lines": [
-    "2026-11-30T23:00:14.5083973Z Ran 41 tests in 22.081s",
-    "2026-11-30T23:00:14.5084882Z OK"
+    "2026-11-30T23:19:37.1388939Z Ran 42 tests in 18.519s",
+    "2026-11-30T23:19:37.1389373Z OK"
   ]
 }

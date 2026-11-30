@@ -5,16 +5,17 @@
 - Repositorio nuevo creado y código publicado, separado de la EVA anterior.
 - JWT, permisos de equipo/cliente, cookies HttpOnly con CSRF y renovación implementados.
 - Frontend exportable a seis páginas, conservando diseño y funciones originales.
-- 41 pruebas ejecutadas y aprobadas con PostgreSQL en GitHub Actions.
+- 42 pruebas ejecutadas y aprobadas con PostgreSQL en GitHub Actions; dos pruebas adicionales de tratamiento SAST se verifican en la ejecución posterior.
 - Comprobaciones Django, migraciones, JavaScript, exportación y cfn-lint aprobadas.
 - Plantilla CloudFormation y bootstrap preparados para EC2, RDS, S3, Gateway y CloudWatch.
 
-Validación aprobada: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46532390412
-La ejecución posterior de validación también aprobó: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46532791083
+Validación aprobada: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46535452706
+
+SonarQube ejecutado: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46535452668 . Detectó siete observaciones; su tratamiento está en `sast_dast.md`. La corrección de seis métodos HTTP se somete a un nuevo análisis.
 
 ## En proceso o pendiente de evidencia
 
-- SonarQube: ejecución inicial detectó que se consultaba el servidor antes de terminar su arranque; se corrigió la espera y se inició una nueva ejecución. No se atribuyen hallazgos a una ejecución incompleta.
+- SonarQube posterior: verificar correcciones y exportación de hotspots. No se considera cerrada automáticamente la observación CSRF del retorno externo de Webpay.
 - Infraestructura AWS: preparada en código; aún no se acredita despliegue funcional.
 - ZAP sobre URL desplegada, prueba real de throttling y capturas AWS: pendientes del despliegue.
 - Snapshot manual y recuperación: pendientes; la ampliación cada siete horas solo está propuesta.

@@ -1,21 +1,26 @@
 from django.shortcuts import render,redirect
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_safe
 from django.conf import settings
 @ensure_csrf_cookie
+@require_safe
 def inicio(request):
     if not request.user.is_authenticated: return redirect('/cuenta/')
     return render(request,'inicio.html',{'direccion':settings.LOCAL_ADDRESS})
 @ensure_csrf_cookie
+@require_safe
 def producto(request,producto_id):
     if not request.user.is_authenticated: return redirect(f'/cuenta/?producto={producto_id}')
     if request.user.is_staff: return redirect('/equipo/')
     return render(request,'producto.html',{'direccion':settings.LOCAL_ADDRESS,'producto_id':producto_id})
 @ensure_csrf_cookie
+@require_safe
 def equipo(request):
     if not request.user.is_authenticated: return redirect('/cuenta/?equipo=1')
     if not request.user.is_staff: return render(request,'sin_acceso.html',status=403)
     return render(request,'equipo.html',{'direccion':settings.LOCAL_ADDRESS})
 @ensure_csrf_cookie
+@require_safe
 def cuenta(request):
     if request.user.is_authenticated:
         if request.user.is_staff: return redirect('/equipo/')
@@ -23,9 +28,11 @@ def cuenta(request):
         return redirect('/producto/'+producto+'/' if producto and producto.isdigit() else '/')
     return render(request,'cuenta.html')
 @ensure_csrf_cookie
+@require_safe
 def mis_pedidos(request):
     if not request.user.is_authenticated: return redirect('/cuenta/')
     return render(request,'pedidos.html',{'direccion':settings.LOCAL_ADDRESS})
+@require_safe
 def seguimiento(request,token):
     r=render(request,'seguimiento.html',{'token':str(token),'direccion':settings.LOCAL_ADDRESS})
     r['Referrer-Policy']='no-referrer';r['Cache-Control']='no-store';return r

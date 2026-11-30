@@ -67,7 +67,7 @@ Django usa PBKDF2-SHA256 mediante `set_password`, `make_password` y `check_passw
 
 ## 6. Red, RDS y S3
 
-RDS se define sin exposición pública, en dos subredes privadas y con 5432 permitido únicamente desde el Security Group del backend. Se solicita cifrado en reposo desde la creación y siete días de respaldos. Se fuerza TLS y se verifica tanto la CA como el hostname de RDS. El bootstrap crea un rol `dulce_app` para la aplicación; la credencial maestra no se guarda en el archivo de ejecución. Después del bootstrap se retira su permiso de lectura en Secrets Manager.
+RDS se define sin exposición pública, en dos subredes privadas y con 5432 permitido únicamente desde el Security Group del backend. Se solicita cifrado en reposo desde la creación y siete días de respaldos. El cliente Django exige TLS y verifica tanto la CA como el hostname de RDS; el estado del servidor debe comprobarse en la instancia desplegada. El bootstrap crea un rol `dulce_app` para la aplicación; la credencial maestra no se guarda en el archivo de ejecución. Después del bootstrap se retira su permiso de lectura en Secrets Manager.
 
 El bucket tiene SSE-S3 AES256, versionado y las cuatro opciones de Block Public Access. CloudFront accede a los objetos con OAC y una política que limita la distribución autorizada. La política deniega HTTP. El rol del backend puede gestionar únicamente los objetos bajo `static/*`; el frontend tiene un rol separado sin acceso a secretos.
 

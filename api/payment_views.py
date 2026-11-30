@@ -66,6 +66,10 @@ def verificar(request,pago_id):
     return Response({'estado':estado,'pagado':estado=='PAGADO'})
 
 
+# Webpay realiza un POST externo sin la cookie CSRF de este sitio. Esta excepción
+# se limita al retorno: no usa la sesión del navegador para autorizar pagos.
+# confirmar_pago valida el token existente y consulta commit de Transbank,
+# comparando estado, código, orden, sesión e importe antes de marcar PAGADO.
 @csrf_exempt
 @require_http_methods(['GET','POST'])
 def retorno(request):

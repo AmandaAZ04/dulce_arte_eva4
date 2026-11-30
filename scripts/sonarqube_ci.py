@@ -59,7 +59,7 @@ def main():
     else:
         raise RuntimeError('SonarQube no entregó resultados a tiempo.')
     try:
-        hotspots = call('/api/hotspots/search?projectKey=dulce-arte-eva4&ps=100', token=token)
+        hotspots = call('/api/hotspots/search?project=dulce-arte-eva4&ps=100', token=token)
     except urllib.error.HTTPError as exc:
         hotspots = {'status': 'unavailable', 'http_status': exc.code,
                     'error': exc.read().decode('utf-8', errors='replace')}

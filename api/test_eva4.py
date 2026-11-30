@@ -3,6 +3,7 @@ from django.contrib.auth.hashers import check_password, identify_hasher
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from .models import Insumo
+from unittest.mock import patch
 
 
 class SeguridadEVA4Tests(TestCase):
@@ -32,6 +33,23 @@ class SeguridadEVA4Tests(TestCase):
         self.assertNotEqual(self.user.password, self.staff.password)
         self.assertTrue(check_password(self.secret, self.user.password))
         self.assertEqual(identify_hasher(self.user.password).algorithm, 'pbkdf2_sha256')
+
+    def test_html_routes_reject_unsafe_methods(self):
+        # Las páginas no son endpoints de escritura, incluso con CSRF válido.
+        from django.test import Client
+        browser = Client()
+        for path in ['/', '/cuenta/', '/equipo/', '/mis-pedidos/', '/producto/1/']:
+            self.assertEqual(browser.post(path).status_code, 405)
+
+    @patch('api.payments.webpay_transaction')
+    def test_payment_return_rejects_unknown_token_without_using_session(self, gateway):
+        from .models import PagoWebpay, Pedido
+        before = (PagoWebpay.objects.count(), Pedido.objects.count())
+        response = self.client.post('/api/pagos/retorno/', {'token_ws': 'forged-unknown-token'})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('pago=rechazado', response['Location'])
+        self.assertEqual((PagoWebpay.objects.count(), Pedido.objects.count()), before)
+        gateway.assert_not_called()
 
     def test_login_requires_csrf(self):
         result = self.client.post('/api/cuenta/', {'email': self.user.email, 'password': self.secret}, format='json')

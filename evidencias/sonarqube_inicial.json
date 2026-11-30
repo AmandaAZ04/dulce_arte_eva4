@@ -1,0 +1,76 @@
+{
+  "source_commit": "d5b8847e7d8236966c29a065984b40c12844662a",
+  "run_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46535452668",
+  "quality_gate": "OK",
+  "issues_total": 7,
+  "hotspots": {
+    "status": "unavailable",
+    "http_status": 400,
+    "reason": "La API requiere project; corregido para la ejecución siguiente."
+  },
+  "issues": [
+    {
+      "key": "73044310-ec54-484e-9b52-2b8f9b616d19",
+      "rule": "python:S4502",
+      "severity": "CRITICAL",
+      "component": "dulce-arte-eva4:api/payment_views.py",
+      "line": 69,
+      "message": "Make sure disabling CSRF protection is safe here.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "84ab0437-b25e-4e8b-9960-fe42a19a3748",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 5,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "09090e93-5101-490a-9c2a-c246c995b456",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 9,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "2c9f3324-5443-4aef-b178-05e82862062e",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 14,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "ae8eb890-1433-43d2-a371-76a76aeb264e",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 19,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "a29149e5-15d4-48be-8fe3-100591d73086",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 26,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    },
+    {
+      "key": "56ba599b-4475-4bb7-9b6e-95fa40c92b25",
+      "rule": "python:S3752",
+      "severity": "MINOR",
+      "component": "dulce-arte-eva4:api/web_views.py",
+      "line": 29,
+      "message": "Explicitly specify the HTTP methods this endpoint accepts.",
+      "type": "VULNERABILITY"
+    }
+  ]
+}
