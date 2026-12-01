@@ -40,7 +40,7 @@ Actualizar la pila manteniendo parámetros y poniendo **BootstrapDatabase=false*
 
 1. Abrir FrontendUrl y comprobar login y catálogo; consultar `/api/health/`.
 2. Realizar CRUD de un insumo temporal y mostrar `/api/evidencia/persistencia/` con una cuenta del equipo.
-3. Ejecutar `python scripts/probar_rate_limit.py URL_API_GATEWAY/api/health/` y guardar 200/429.
+3. Ejecutar `python scripts/probar_rate_limit.py URL_API_GATEWAY/api/health` y guardar 200/429.
 4. Verificar RDS cifrado, privado, SG 5432 solo backend y retención de siete días.
 5. Crear un snapshot manual de esa base y registrar su estado available; si el laboratorio lo impide, registrar el error verificable.
 6. Verificar un recurso S3 desde CloudFront y que el acceso anónimo directo al bucket no funciona.
