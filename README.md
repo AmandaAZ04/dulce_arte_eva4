@@ -1,6 +1,6 @@
 # Dulce Arte - Evaluación 4
 
-Proyecto de Amanda Angélica Álvarez Álvarez, IEC-N4-C1, 2026.
+Proyecto académico de Desarrollo Backend, evaluación 4, 2026.
 
 Continuación independiente de [`dulce_arte_backend`](https://github.com/AmandaAZ04/dulce_arte_backend), tomado del commit `aaa27151d02a82274318a08cf74b75c4587cabe4`. Conserva vitrina, cotizaciones, cocina, inventario, Webpay de integración y retiros con QR. El repositorio anterior permanece separado.
 
@@ -55,9 +55,14 @@ Las pruebas de concurrencia requieren PostgreSQL. `dulce_arte.test_settings` per
 | `/api/movimientos/` | Historial de movimientos, solo equipo |
 | `GET /api/evidencia/persistencia/` | Motor, conteos y TLS real, solo equipo |
 | `/api/docs/` | Swagger, solo equipo |
-| `GET /api/health/` | Comprobación mínima y prueba de throttling |
+| `GET /api/health/` | Comprobación mínima del servicio |
+| `GET /api/health` | Comprobación con límite específico para demostrar throttling |
 
 Entidades relacionadas: usuario, receta, insumo, ingrediente de receta, pedido, material de pedido, historial, movimiento y pago. Insumos y recetas admiten GET/POST/PUT/PATCH/DELETE; pedidos y movimientos conservan las restricciones del negocio.
+
+## Despliegue verificado
+
+La aplicación se desplegó y se comprobaron sus flujos principales. La versión final aprobó 44 pruebas PostgreSQL y 24 comprobaciones contra el entorno real. Los datos de acceso y la información detallada de infraestructura se entregan privadamente a la autora.
 
 ## Estado y evidencias
 
