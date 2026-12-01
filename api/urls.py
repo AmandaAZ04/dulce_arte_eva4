@@ -13,6 +13,7 @@ urlpatterns=[path('cuenta/',views.cuenta),path('seguimiento/<uuid:token>/',views
 urlpatterns[0] = path('cuenta/', CuentaJWTView.as_view(), name='cuenta-jwt')
 urlpatterns = [
     path('health/', health, name='health'),
+    path('health', health, name='health-gateway'),
     path('evidencia/persistencia/', persistence, name='persistence'),
     path('auth/refresh/', RenovarCookieView.as_view(), name='cookie-refresh'),
     path('auth/csrf/', CsrfView.as_view(), name='csrf'),
