@@ -18,7 +18,7 @@
       <button type="button" class="active" data-mode-tab="login" role="tab" aria-selected="true">Iniciar sesión</button>
       <button type="button" data-mode-tab="registro" role="tab" aria-selected="false">Crear cuenta</button>
     </div>
-    <form id="auth-form">
+    <form id="auth-form" method="post" action="/api/cuenta/">
       <label id="name-label" hidden>Tu nombre<input name="nombre" autocomplete="given-name" minlength="2" maxlength="100" placeholder="¿Cómo te llamas?"></label>
       <label><span id="email-label">Correo electrónico</span><input name="email" type="email" required autocomplete="email" placeholder="tu@correo.cl"></label>
       <label>Contraseña<input name="password" type="password" minlength="8" required autocomplete="current-password" placeholder="Tu contraseña"></label>
