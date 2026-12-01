@@ -1,22 +1,24 @@
-# Estado verificable - 30 de noviembre de 2026
+# Estado verificable - 1 de diciembre de 2026
 
 ## Realizado
 
-- Repositorio nuevo creado y código publicado, separado de la EVA anterior.
-- JWT, permisos de equipo/cliente, cookies HttpOnly con CSRF y renovación implementados.
-- Frontend exportable a seis páginas, conservando diseño y funciones originales.
-- 44 pruebas ejecutadas y aprobadas con PostgreSQL en GitHub Actions.
-- Comprobaciones Django, migraciones, JavaScript, exportación y cfn-lint aprobadas.
-- Plantilla CloudFormation y bootstrap preparados para EC2, RDS, S3, Gateway y CloudWatch.
+- Aplicación desplegada y comprobada por HTTPS, con frontend y backend en instancias diferentes.
+- 44 pruebas PostgreSQL aprobadas en la versión final, además de comprobaciones Django, migraciones, exportación, JavaScript y cfn-lint.
+- 24 comprobaciones contra el despliegue real: JWT, permisos, renovación y revocación, CRUD de inventario y recetas, movimientos auditables, CSRF, cookies seguras y persistencia PostgreSQL con TLS.
+- Acceso de administración verificado después de retirar el permiso temporal sobre la credencial maestra de la base.
+- Límite de solicitudes verificado con respuestas permitidas y rechazadas.
+- Acceso a estáticos permitido mediante la distribución y rechazado de forma anónima directa.
+- Respaldo automático y snapshot manual comprobados en estado disponible.
+- Alarma de CPU configurada y comprobada.
+- SonarQube: Quality Gate OK, cero hotspots y una observación Webpay mantenida y revisada.
+- ZAP Baseline ejecutado antes y después de las correcciones: segunda pasada con 61 reglas aprobadas, cero FAIL y siete avisos analizados en `sast_dast.md`.
 
-Validación aprobada: https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46536165958
+La información detallada del entorno se entrega privadamente a la autora. Este resumen público omite direcciones del despliegue, identificadores de infraestructura y credenciales.
 
-SonarQube inicial detectó siete observaciones. La ejecución posterior https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46536165837 confirmó seis corregidas y una mantenida con justificación: la excepción CSRF del retorno externo Webpay. Registró cero hotspots y Quality Gate OK. El análisis y sus límites están en `sast_dast.md`.
+## Límites de la verificación
 
-## En proceso o pendiente de evidencia
-
-- Infraestructura AWS: plantilla subida y parámetros preparados en la consola, pendiente de confirmación específica de los roles IAM; aún no se acredita despliegue funcional.
-- ZAP sobre URL desplegada, prueba real de throttling y capturas AWS: pendientes del despliegue.
-- Snapshot manual y recuperación: pendientes; la ampliación cada siete horas solo está propuesta.
-
-No se declara la evaluación terminada mientras falten evidencias reales de AWS y DAST.
+- ZAP se ejecutó sin sesión del equipo; las comprobaciones autenticadas se realizaron por separado.
+- S4502 y los avisos residuales de ZAP están documentados; no se declara ausencia total de riesgos.
+- No se ejecutó restauración desde el snapshot ni la ampliación opcional de copias cada siete horas.
+- SNS no tiene una suscripción de correo confirmada.
+- Las capturas y la demostración oral deben prepararse con el entorno real, ocultando datos de acceso.
