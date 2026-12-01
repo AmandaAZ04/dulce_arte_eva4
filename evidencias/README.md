@@ -18,3 +18,9 @@ Entregar las evidencias numeradas y accesibles antes de la defensa. No publicar 
 | E12 | IA | `docs/uso_ia.md`, fuentes oficiales y decisiones |
 
 `scripts/collect_aws_evidence.py` exporta configuraciones de la pila sin consultar valores de Secrets Manager. `scripts/probar_rate_limit.py` comprueba Gateway. Capturar configuración y resultado; una pantalla con el nombre del servicio no demuestra funcionamiento.
+
+## Actualización del 1 de diciembre de 2026
+
+Se verificaron el despliegue funcional, 24 comprobaciones autenticadas, el límite de solicitudes, el almacenamiento privado y los respaldos. El detalle se entrega privadamente a la autora para evitar publicar información del entorno. El tratamiento de los resultados de las dos pasadas de ZAP está en `docs/sast_dast.md`.
+
+Las evidencias privadas no incluyen contraseñas, JWT ni valores de Secrets Manager. La cuenta administradora y su credencial se entregan por separado a su propietaria.
