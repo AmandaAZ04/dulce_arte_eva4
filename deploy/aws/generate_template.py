@@ -167,6 +167,20 @@ systemctl restart nginx
              'OriginRequestPolicyId': all_except_host, 'AllowedMethods': ['GET', 'HEAD', 'OPTIONS', 'PUT', 'POST', 'PATCH', 'DELETE'], 'Compress': True},
             {'PathPattern': '/static/*', 'TargetOriginId': 'assets', 'ViewerProtocolPolicy': 'redirect-to-https', 'CachePolicyId': optimized, 'Compress': True},
         ]})
+    add('SecurityHeaders', 'AWS::CloudFront::ResponseHeadersPolicy', ResponseHeadersPolicyConfig={
+        'Name': sub('${AWS::StackName}-security'),
+        'SecurityHeadersConfig': {
+            'StrictTransportSecurity': {'AccessControlMaxAgeSec': 31536000, 'IncludeSubdomains': True, 'Preload': False, 'Override': True},
+            'ContentTypeOptions': {'Override': True},
+            'FrameOptions': {'FrameOption': 'DENY', 'Override': True},
+            'ReferrerPolicy': {'ReferrerPolicy': 'same-origin', 'Override': True},
+        },
+        'CustomHeadersConfig': {'Items': [{'Header': 'Permissions-Policy', 'Value': 'camera=(self), microphone=(), geolocation=()', 'Override': True}]},
+        'RemoveHeadersConfig': {'Items': [{'Header': 'Server'}]},
+    })
+    distribution = R['Distribution']['Properties']['DistributionConfig']
+    for behavior in [distribution['DefaultCacheBehavior'], *distribution['CacheBehaviors']]:
+        behavior['ResponseHeadersPolicyId'] = ref('SecurityHeaders')
     add('AssetsPolicy', 'AWS::S3::BucketPolicy', Bucket=ref('Assets'), PolicyDocument={'Version': '2012-10-17', 'Statement': [
         {'Sid': 'DenyHttp', 'Effect': 'Deny', 'Principal': '*', 'Action': 's3:*', 'Resource': [get('Assets', 'Arn'), sub('${Assets.Arn}/*')], 'Condition': {'Bool': {'aws:SecureTransport': 'false'}}},
         {'Sid': 'CloudFrontOnly', 'Effect': 'Allow', 'Principal': {'Service': 'cloudfront.amazonaws.com'}, 'Action': 's3:GetObject',
