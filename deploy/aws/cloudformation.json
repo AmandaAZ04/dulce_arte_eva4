@@ -602,7 +602,7 @@
         ],
         "UserData": {
           "Fn::Base64": {
-            "Fn::Sub": "#!/bin/bash\nset -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\napt-get update\napt-get install -y python3-venv python3-pip nginx git curl\ngit clone \"${SourceRepository}\" /srv/dulce_arte\ncd /srv/dulce_arte\ngit checkout \"${SourceRef}\"\npython3 -m venv .venv\n.venv/bin/pip install -r requirements-eva4.txt\ninstall -d -m 750 /etc/dulce_arte\ncurl --fail --proto '=https' --tlsv1.2 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /etc/dulce_arte/global-bundle.pem\ncat > /etc/dulce_arte/bootstrap.json <<'JSON'\n{\"region\":\"${AWS::Region}\",\"db_host\":\"${Database.Endpoint.Address}\",\"db_secret\":\"${Database.MasterUserSecret.SecretArn}\",\"app_secret\":\"${AppSecret}\",\"origin_secret\":\"${OriginSecret}\",\"bucket\":\"${Assets}\"}\nJSON\nchmod 600 /etc/dulce_arte/bootstrap.json\n.venv/bin/python deploy/aws/bootstrap_backend.py\ncp deploy/aws/backend-nginx.conf /etc/nginx/sites-available/dulce\nln -sf /etc/nginx/sites-available/dulce /etc/nginx/sites-enabled/default\nnginx -t\nsystemctl restart nginx\n# Activar la API con configure_backend.py despu\u00e9s de conocer el dominio CloudFront.\n"
+            "Fn::Sub": "#!/bin/bash\nset -euo pipefail\nexport DEBIAN_FRONTEND=noninteractive\napt-get update\napt-get install -y python3-venv python3-pip nginx git curl\ngit clone \"${SourceRepository}\" /srv/dulce_arte\ncd /srv/dulce_arte\ngit checkout \"${SourceRef}\"\npython3 -m venv .venv\n.venv/bin/pip install -r requirements-eva4.txt\ninstall -d -m 750 /etc/dulce_arte\ncurl --fail --proto '=https' --tlsv1.2 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /etc/dulce_arte/global-bundle.pem\ncat > /etc/dulce_arte/bootstrap.json <<'JSON'\n{\"region\":\"${AWS::Region}\",\"db_host\":\"${Database.Endpoint.Address}\",\"db_secret\":\"${Database.MasterUserSecret.SecretArn}\",\"app_secret\":\"${AppSecret}\",\"origin_secret\":\"${OriginSecret}\",\"bucket\":\"${Assets}\"}\nJSON\nchmod 600 /etc/dulce_arte/bootstrap.json\n.venv/bin/python deploy/aws/bootstrap_backend.py\ncp deploy/aws/backend-nginx.conf /etc/nginx/sites-available/dulce\nln -sf /etc/nginx/sites-available/dulce /etc/nginx/sites-enabled/default\nnginx -t\nsystemctl restart nginx\n# Activar la API con configure_backend.py después de conocer el dominio CloudFront.\n"
           }
         }
       },
@@ -859,7 +859,10 @@
             "TargetOriginId": "frontend",
             "ViewerProtocolPolicy": "redirect-to-https",
             "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
-            "Compress": true
+            "Compress": true,
+            "ResponseHeadersPolicyId": {
+              "Ref": "SecurityHeaders"
+            }
           },
           "CacheBehaviors": [
             {
@@ -877,14 +880,20 @@
                 "PATCH",
                 "DELETE"
               ],
-              "Compress": true
+              "Compress": true,
+              "ResponseHeadersPolicyId": {
+                "Ref": "SecurityHeaders"
+              }
             },
             {
               "PathPattern": "/static/*",
               "TargetOriginId": "assets",
               "ViewerProtocolPolicy": "redirect-to-https",
               "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
-              "Compress": true
+              "Compress": true,
+              "ResponseHeadersPolicyId": {
+                "Ref": "SecurityHeaders"
+              }
             }
           ]
         }
@@ -1004,6 +1013,51 @@
             "Ref": "Alerts"
           }
         ]
+      }
+    },
+    "SecurityHeaders": {
+      "Type": "AWS::CloudFront::ResponseHeadersPolicy",
+      "Properties": {
+        "ResponseHeadersPolicyConfig": {
+          "Name": {
+            "Fn::Sub": "${AWS::StackName}-security"
+          },
+          "SecurityHeadersConfig": {
+            "StrictTransportSecurity": {
+              "AccessControlMaxAgeSec": 31536000,
+              "IncludeSubdomains": true,
+              "Preload": false,
+              "Override": true
+            },
+            "ContentTypeOptions": {
+              "Override": true
+            },
+            "FrameOptions": {
+              "FrameOption": "DENY",
+              "Override": true
+            },
+            "ReferrerPolicy": {
+              "ReferrerPolicy": "same-origin",
+              "Override": true
+            }
+          },
+          "CustomHeadersConfig": {
+            "Items": [
+              {
+                "Header": "Permissions-Policy",
+                "Value": "camera=(self), microphone=(), geolocation=()",
+                "Override": true
+              }
+            ]
+          },
+          "RemoveHeadersConfig": {
+            "Items": [
+              {
+                "Header": "Server"
+              }
+            ]
+          }
+        }
       }
     }
   },
