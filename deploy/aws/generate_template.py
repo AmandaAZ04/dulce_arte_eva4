@@ -138,18 +138,18 @@ systemctl restart nginx
         PayloadFormatVersion='1.0', RequestParameters={
             'overwrite:path': '$request.path',
             'overwrite:header.x-dulce-origin': sub('{{resolve:secretsmanager:${OriginSecret}:SecretString:key}}')})
-    for name, route in [('ApiRoute', 'ANY /api/{proxy+}'), ('HealthRoute', 'GET /api/health/')]:
+    for name, route in [('ApiRoute', 'ANY /api/{proxy+}'), ('HealthRoute', 'GET /api/health')]:
         add(name, 'AWS::ApiGatewayV2::Route', ApiId=ref('Api'), RouteKey=route, Target=sub('integrations/${Integration}'))
     add('ApiLog', 'AWS::Logs::LogGroup', RetentionInDays=7)
     add('Stage', 'AWS::ApiGatewayV2::Stage', ApiId=ref('Api'), StageName='$default', AutoDeploy=True,
         DefaultRouteSettings={'ThrottlingRateLimit': 20, 'ThrottlingBurstLimit': 40, 'DetailedMetricsEnabled': True},
-        RouteSettings={'GET /api/health/': {'ThrottlingRateLimit': 2, 'ThrottlingBurstLimit': 5, 'DetailedMetricsEnabled': True}},
+        RouteSettings={'GET /api/health': {'ThrottlingRateLimit': 2, 'ThrottlingBurstLimit': 5, 'DetailedMetricsEnabled': True}},
         AccessLogSettings={'DestinationArn': get('ApiLog', 'Arn'),
                            'Format': '{"requestId":"$context.requestId","status":"$context.status","latency":"$context.responseLatency"}'})
     R['Stage']['DependsOn'] = ['ApiRoute', 'HealthRoute']
     add('Oac', 'AWS::CloudFront::OriginAccessControl', OriginAccessControlConfig={
         'Name': sub('${AWS::StackName}-assets'), 'OriginAccessControlOriginType': 's3', 'SigningBehavior': 'always', 'SigningProtocol': 'sigv4'})
-    no_cache = '413f160d-6f11-4b8b-a828-2b43235e1d56'
+    no_cache = '4135ea2d-6df8-44a3-9df3-4b5a84be39ad'
     optimized = '658327ea-f89d-4fab-a63d-7e88639e58f6'
     all_except_host = 'b689b0a8-53d0-40ab-baf2-68738e2966ac'
     add('Distribution', 'AWS::CloudFront::Distribution', DistributionConfig={
