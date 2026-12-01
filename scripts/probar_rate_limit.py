@@ -13,15 +13,15 @@ import urllib.request
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('url', help='URL propia de API Gateway, terminada en /api/health/')
+    parser.add_argument('url', help='URL propia de API Gateway, terminada en /api/health')
     parser.add_argument('--requests', type=int, default=40)
     parser.add_argument('--output', default='evidencias/rate-limit.json')
     args = parser.parse_args()
     target = urllib.parse.urlparse(args.url)
     if target.scheme != 'https' or not target.hostname or not target.hostname.endswith('.amazonaws.com'):
         parser.error('Usa la URL HTTPS de tu API Gateway execute-api.')
-    if '.execute-api.' not in target.hostname or target.path != '/api/health/' or target.query:
-        parser.error('Prueba exclusivamente /api/health/ mediante execute-api.')
+    if '.execute-api.' not in target.hostname or target.path != '/api/health' or target.query:
+        parser.error('Prueba exclusivamente /api/health mediante execute-api.')
     if not 10 <= args.requests <= 100:
         parser.error('La prueba admite de 10 a 100 solicitudes.')
 
