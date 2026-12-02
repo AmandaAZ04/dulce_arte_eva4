@@ -62,7 +62,13 @@ Entidades relacionadas: usuario, receta, insumo, ingrediente de receta, pedido, 
 
 ## Despliegue verificado
 
-La aplicación se desplegó y se comprobaron sus flujos principales. La versión final aprobó 44 pruebas PostgreSQL y 24 comprobaciones contra el entorno real. Los datos de acceso y la información detallada de infraestructura se entregan privadamente a la autora.
+La aplicación se desplegó y se comprobaron sus flujos principales. La versión final aprobó 54 pruebas PostgreSQL y 24 comprobaciones contra el entorno real. Los datos de acceso y la información detallada de infraestructura se entregan privadamente a la autora.
+
+## Respaldos del panel
+
+En Soy del equipo → Respaldos se pueden crear, descargar, importar y restaurar copias cifradas de datos del negocio. Crear, importar y restaurar requieren la contraseña actual del administrador; restaurar exige confirmación y conserva una copia previa. Las cuentas y sus claves permanecen intactas.
+
+Consultar [la guía de respaldos](docs/respaldos.md) para el alcance, los clientes PostgreSQL requeridos y su diferencia respecto de los respaldos automáticos completos de RDS. La recuperación se verificó en la base temporal de pruebas; la creación, descarga e importación se comprobaron contra el despliegue.
 
 ## Estado y evidencias
 
