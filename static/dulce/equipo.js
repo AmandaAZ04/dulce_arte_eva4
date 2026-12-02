@@ -1,7 +1,7 @@
 /* Herramientas del local. Cada operación vuelve a validarse en el servidor. */
-const W={view:'resumen',recipes:[],orders:[],stock:[],movements:[],stream:null};
+const W={view:'resumen',recipes:[],orders:[],stock:[],movements:[],stream:null,backups:null};
 const stages=[['RECIBIDO','Recibido'],['PREPARACION','En preparación'],['HORNEADO','Horneado / decorado'],['CALIDAD','Control de calidad'],['LISTO','Listo para retirar']];
-const titles={resumen:'Hoy en el taller',cocina:'Manos a la masa',pedidos:'Pedidos y cotizaciones',recetas:'Nuestro recetario',inventario:'La despensa',retiros:'Nos vemos en el mesón'};
+const titles={resumen:'Hoy en el taller',cocina:'Manos a la masa',pedidos:'Pedidos y cotizaciones',recetas:'Nuestro recetario',inventario:'La despensa',retiros:'Nos vemos en el mesón',respaldos:'Respaldos y recuperación'};
 window.initEquipo=async()=>{
   document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
   document.querySelector('#refresh').onclick=()=>refreshWork().catch(e=>D.toast(e.message));
@@ -11,12 +11,13 @@ window.initEquipo=async()=>{
   setInterval(()=>{if(!document.hidden&&!document.querySelector('#modal').open&&['resumen','cocina'].includes(W.view))refreshWork().catch(()=>{});},30000);
 };
 function stopCamera(){if(W.stream){W.stream.getTracks().forEach(t=>t.stop());W.stream=null;}}
-function changeView(view){stopCamera();W.view=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));drawWork();}
+function changeView(view){stopCamera();W.view=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='respaldos'){W.backups=null;drawWork();refreshBackups().catch(e=>{D.toast(e.message);container('<p class="empty">No se pudieron consultar los respaldos. Usa Actualizar para intentar nuevamente.</p>');});}else drawWork();}
 async function refreshWork(){
+  if(W.view==='respaldos')return refreshBackups();
   [W.recipes,W.orders,W.stock,W.movements]=await Promise.all([D.api('recetas/'),D.api('pedidos/'),D.api('insumos/'),D.api('movimientos/')]);
   document.querySelector('#sync-note').textContent='Actualizado a las '+new Intl.DateTimeFormat('es-CL',{timeStyle:'short'}).format(new Date())+' · Inventario compartido con la vitrina';drawWork();
 }
-function drawWork(){document.querySelector('#work-title').textContent=titles[W.view];({resumen:drawSummary,cocina:drawKitchen,pedidos:drawTeamOrders,recetas:drawRecipes,inventario:drawStock,retiros:drawPickup}[W.view])();}
+function drawWork(){document.querySelector('#work-title').textContent=titles[W.view];({resumen:drawSummary,cocina:drawKitchen,pedidos:drawTeamOrders,recetas:drawRecipes,inventario:drawStock,retiros:drawPickup,respaldos:drawBackups}[W.view])();}
 function container(html){document.querySelector('#work-content').innerHTML=html;}
 function miniOrder(p){return `<div class="mini-order"><div><strong>${p.codigo} · ${D.esc(p.producto)}</strong><small>${D.esc(p.cliente_nombre)} · ${D.date(p.retiro)}</small></div>${D.badge(p)}</div>`;}
 function drawSummary(){
@@ -166,3 +167,73 @@ async function startCamera(){
   try{const formats=await BarcodeDetector.getSupportedFormats();if(!formats.includes('qr_code'))throw Error('QR no disponible');W.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const video=document.querySelector('#scan-video');video.srcObject=W.stream;video.hidden=false;const detector=new BarcodeDetector({formats:['qr_code']});const scan=async()=>{if(!W.stream)return;try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length){document.querySelector('#pickup-code').value=codes[0].rawValue;stopCamera();video.hidden=true;lookupPickup();return;}}}catch{}setTimeout(scan,400);};scan();}catch(e){error.textContent='No se pudo abrir la cámara. Puedes pegar el enlace QR o escribir el número del pedido.';}
 }
 
+
+async function refreshBackups(){
+  W.backups=await D.api('respaldos/');
+  if(W.view==='respaldos')drawWork();
+}
+function drawBackups(){
+  const data=W.backups;
+  if(!data){container('<p class="empty" role="status">Consultando tus respaldos…</p>');return;}
+  const copies=data.respaldos;
+  const cards=copies.map(b=>{
+    const kind=b.tipo==='antes_de_restaurar'?'Antes de una recuperación':b.tipo==='importado'?'Copia importada':'Copia manual';
+    return '<article class="panel backup-card"><div><span class="badge">'+kind+'</span><h3>'+D.date(b.creado)+'</h3><p class="small-text muted">'+Math.max(1,Math.round(b.bytes/1024))+' KB · Copia completa de datos del negocio</p><p class="small-text">'+Number(b.conteos.pedido||0)+' pedidos · '+Number(b.conteos.receta||0)+' recetas · '+Number(b.conteos.insumo||0)+' insumos</p></div><div class="backup-actions"><button class="button outline small" data-backup-download="'+D.esc(b.id)+'">Descargar .dar</button><button class="button small" data-backup-restore="'+D.esc(b.id)+'">Restaurar</button></div></article>';
+  }).join('');
+  const automatic=data.automaticos?'Amazon RDS conserva respaldos automáticos con retención configurada de '+Number(data.automaticos.retencion_dias)+' días y recuperación a un momento anterior. Incluyen la base completa y se gestionan en AWS.':'Los respaldos automáticos de infraestructura se configuran en el entorno de despliegue.';
+  container('<div class="panel backup-intro"><span class="eyebrow">CUIDAMOS LO QUE HAS CONSTRUIDO</span><h2>Una copia, más tranquilidad.</h2><p>Guarda pedidos, recetas, inventario, pagos e historial. Al recuperar una copia se conservan las cuentas y sus contraseñas actuales.</p><div class="backup-actions"><button class="button" id="backup-create">+ Crear respaldo</button><button class="button outline" id="backup-import">Importar copia</button></div><p class="small-text muted">Las copias están cifradas. Descarga el archivo .dar y consérvalo en un lugar seguro; las copias de esta lista se guardan en este servidor.</p></div><div class="split-panel backup-notes"><div class="panel"><h3>Restauración protegida</h3><p class="small-text muted">Te pediremos tu contraseña y escribir RESTAURAR. Antes de recuperar los datos guardamos otra copia del estado actual.</p></div><div class="panel"><h3>Protección de infraestructura</h3><p class="small-text muted">'+automatic+'</p></div></div><div class="section-row"><h2>Tus copias guardadas</h2><span class="small-text muted">'+copies.length+' copias</span></div><div class="backup-list">'+(cards||'<div class="panel"><p class="empty">Todavía no hay copias del panel. Crea la primera para empezar.</p></div>')+'</div>');
+  document.querySelector('#backup-create').onclick=createBackupDialog;
+  document.querySelector('#backup-import').onclick=importBackupDialog;
+  document.querySelectorAll('[data-backup-restore]').forEach(button=>button.onclick=()=>restoreBackupDialog(copies.find(b=>b.id===button.dataset.backupRestore)));
+  document.querySelectorAll('[data-backup-download]').forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const response=await backupFetch(button.dataset.backupDownload+'/descargar/');
+      const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=copies.find(b=>b.id===button.dataset.backupDownload).archivo;
+      link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(error){D.toast(error.message);}finally{button.disabled=false;}
+  });
+}
+function backupPasswordField(){return '<label>Tu contraseña de administrador<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>';}
+async function backupFetch(path,options={}){
+  await D.api('cuenta/','GET',undefined,true);
+  const csrf=document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=').slice(1).join('=')||'';
+  const response=await fetch('/api/respaldos/'+path,{credentials:'same-origin',cache:'no-store',...options,headers:{'X-Dulce-Rol':'equipo',...(csrf?{'X-CSRFToken':csrf}:{}),...(options.headers||{})}});
+  if(!response.ok){
+    let message='No se pudo completar la operación. Actualiza la lista antes de volver a intentar.';
+    try{message=D.error(await response.json());}catch{}
+    throw Error(message);
+  }
+  return response;
+}
+function bindBackupForm(action){
+  document.querySelector('#backup-form').onsubmit=async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=form.querySelector('[type=submit]'),error=form.querySelector('[role=alert]');
+    button.disabled=true;error.textContent='';
+    try{await action(form);form.reset();D.close();await refreshBackups();}
+    catch(failure){error.textContent=failure.message;}
+    finally{button.disabled=false;}
+  };
+}
+function createBackupDialog(){
+  D.modal('<span class="eyebrow">UNA COPIA SEGURA</span><h2>Crear respaldo</h2><p>Guardaremos una copia cifrada de los datos del negocio. Las cuentas y claves de acceso permanecen separadas.</p><form id="backup-form">'+backupPasswordField()+'<p class="form-error" role="alert"></p><button class="button full" type="submit">Crear mi respaldo</button></form>');
+  bindBackupForm(async form=>{await D.api('respaldos/','POST',{password:form.password.value});D.toast('Respaldo creado. Puedes descargarlo desde la lista.');});
+}
+function importBackupDialog(){
+  D.modal('<h2>Importar una copia</h2><p>Selecciona un archivo .dar generado por esta instalación. Comprobaremos su integridad y compatibilidad antes de guardarlo.</p><form id="backup-form"><label>Archivo de respaldo (máximo 6 MB)<input type="file" name="archivo" accept=".dar,application/octet-stream" required></label>'+backupPasswordField()+'<p class="form-error" role="alert"></p><button class="button full" type="submit">Verificar y guardar copia</button></form>');
+  bindBackupForm(async form=>{
+    if(form.archivo.files[0].size>6*1024*1024)throw Error('El archivo supera los 6 MB.');
+    await backupFetch('importar/',{method:'POST',body:new FormData(form)});
+    D.toast('Copia verificada. Selecciona Restaurar cuando quieras recuperarla.');
+  });
+}
+function restoreBackupDialog(backup){
+  D.modal('<span class="eyebrow">RECUPERAR CON CUIDADO</span><h2>Restaurar una copia</h2><div class="notice"><strong>'+D.date(backup.creado)+'</strong><br>Los pedidos, recetas, inventario, pagos e historial volverán al estado de esa fecha. Los cambios posteriores de esos datos se reemplazarán.</div><p>Antes guardaremos una copia del estado actual para que puedas recuperarlo. Tus cuentas y contraseñas no se reemplazan.</p><form id="backup-form">'+backupPasswordField()+'<label>Escribe RESTAURAR para confirmar<input name="confirmacion" autocomplete="off" pattern="RESTAURAR" required placeholder="RESTAURAR"></label><p class="form-error" role="alert"></p><button class="button full" type="submit">Confirmar restauración</button></form>');
+  bindBackupForm(async form=>{
+    await D.api('respaldos/restaurar/','POST',{respaldo_id:backup.id,password:form.password.value,confirmacion:form.confirmacion.value});
+    [W.recipes,W.orders,W.stock,W.movements]=await Promise.all([D.api('recetas/'),D.api('pedidos/'),D.api('insumos/'),D.api('movimientos/')]);
+    D.toast('Datos recuperados. Guardamos también una copia del estado anterior.');
+  });
+}

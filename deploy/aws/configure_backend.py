@@ -20,6 +20,14 @@ def main():
     env_file = Path('/etc/dulce_arte/runtime.env')
     values = dict(dotenv_values(env_file))
     values.update(PUBLIC_BASE_URL=frontend, CSRF_TRUSTED_ORIGINS=frontend)
+    values.setdefault('BACKUP_DIRECTORY', '/var/lib/dulce_arte/backups')
+    values.setdefault('BACKUP_PG_BIN', '/usr/lib/postgresql/18/bin')
+    values.setdefault('BACKUP_RDS_RETENTION_DAYS', '7')
+    backup_dir = Path(values['BACKUP_DIRECTORY'])
+    backup_dir.mkdir(parents=True, exist_ok=True, mode=0o750)
+    import grp
+    os.chown(backup_dir, 0, grp.getgrnam('www-data').gr_gid)
+    os.chmod(backup_dir, 0o770)
     env_file.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
     os.environ.update(values)
     python = str(ROOT / '.venv/bin/python')
@@ -42,6 +50,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+ReadWritePaths=/var/lib/dulce_arte/backups
 ReadOnlyPaths=/srv/dulce_arte /etc/dulce_arte
 [Install]
 WantedBy=multi-user.target

@@ -110,3 +110,11 @@ LOGGING = {
     'loggers': {'django.security': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False}},
 }
 
+
+# Respaldos portátiles del negocio. La clave de cifrado se deriva en el servidor.
+BACKUP_DIRECTORY = Path(os.getenv('BACKUP_DIRECTORY', str(BASE_DIR / 'var' / 'backups')))
+BACKUP_PG_BIN = os.getenv('BACKUP_PG_BIN', '')
+BACKUP_RDS_RETENTION_DAYS = int(os.getenv('BACKUP_RDS_RETENTION_DAYS', '7' if os.getenv('AWS_DEPLOYMENT', 'false').lower() == 'true' else '0'))
+REST_FRAMEWORK['DEFAULT_THROTTLE_RATES']['backups'] = '30/hour'
+FILE_UPLOAD_MAX_MEMORY_SIZE = 512 * 1024
+MIDDLEWARE.insert(2, 'api.backups.MaintenanceMiddleware')

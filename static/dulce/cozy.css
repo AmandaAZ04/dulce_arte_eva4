@@ -537,3 +537,15 @@ td { border-color: var(--line); }
 [data-stock-level="low"] .stock-available { font-weight: 700; }
 .stock-actions { display: flex; align-items: center; gap: 14px; }
 
+
+/* Respaldos: tarjetas y acciones que respetan el ancho disponible. */
+.backup-intro p{max-width:70ch}
+.backup-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.backup-actions .button{white-space:normal;text-align:center;max-width:100%}
+.backup-notes{margin-top:22px}
+.backup-list{display:grid;gap:18px}
+.backup-card{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.backup-card h3{margin-top:14px;overflow-wrap:anywhere}
+.backup-card .backup-actions{margin-top:0}
+#backup-form input[type=file]{max-width:100%;font-size:.85rem}
+@media(max-width:650px){.backup-actions{align-items:stretch}.backup-actions .button{flex:1 1 160px}.backup-card{display:block}.backup-card .backup-actions{margin-top:18px}}

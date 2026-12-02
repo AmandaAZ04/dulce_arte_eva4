@@ -29,6 +29,7 @@ jobs:
       DB_PASSWORD: ci-only-ephemeral-password
       DB_HOST: 127.0.0.1
       DB_PORT: '5432'
+      BACKUP_PG_BIN: /tmp/eva4-pg
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,6 +37,20 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements-eva4.txt
+      - name: Clientes pg_dump y pg_restore de la misma versión que la base de pruebas
+        env:
+          PG_TEST_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          python - <<'PY'
+          import os, pathlib
+          root=pathlib.Path('/tmp/eva4-pg')
+          root.mkdir(exist_ok=True)
+          container=os.environ['PG_TEST_CONTAINER']
+          for name in ('pg_dump','pg_restore'):
+              path=root/name
+              path.write_text('#!/bin/bash\nexec docker exec -i -e PGHOST -e PGPORT -e PGDATABASE -e PGUSER -e PGPASSWORD -e PGOPTIONS '+container+' '+name+' "$@"\n')
+              path.chmod(0o700)
+          PY
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python -m coverage run --source=api,dulce_arte manage.py test api --verbosity 2
