@@ -3,6 +3,8 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 . /etc/os-release
+apt-get update
+apt-get install -y curl ca-certificates gpg
 install -d /usr/share/postgresql-common/pgdg
 curl --fail --proto '=https' --tlsv1.2 https://www.postgresql.org/media/keys/ACCC4CF8.asc \
   -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc

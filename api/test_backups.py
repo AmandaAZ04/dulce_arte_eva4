@@ -1,4 +1,5 @@
 import hashlib
+import secrets
 import json
 import struct
 import tempfile
@@ -53,7 +54,7 @@ class BackupAuthorizationTests(TestCase):
         self.settings_override = override_settings(BACKUP_DIRECTORY=self.directory.name)
         self.settings_override.enable()
         self.addCleanup(self.settings_override.disable)
-        self.password = 'Clave-Solo-Pruebas-2026!'
+        self.password = secrets.token_urlsafe(24)
         User = get_user_model()
         self.staff = User.objects.create_user('backup-staff@example.invalid', password=self.password, is_staff=True)
         self.customer = User.objects.create_user('backup-client@example.invalid', password=self.password)
@@ -115,7 +116,7 @@ class BackupAuthorizationTests(TestCase):
 class BackupPostgresRoundTripTests(TransactionTestCase):
     def test_real_dump_and_restore_keep_credentials_and_allow_undo(self):
         User = get_user_model()
-        password = 'Una-Clave-De-Prueba-2026!'
+        password = secrets.token_urlsafe(24)
         staff = User.objects.create_user('roundtrip@example.invalid', password=password, is_staff=True)
         item = Insumo.objects.create(nombre='Ingrediente roundtrip', unidad='g', stock=100)
         Movimiento.objects.create(insumo=item, cantidad=100, motivo='Prueba aislada', usuario=staff)
