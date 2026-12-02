@@ -1,0 +1,30 @@
+{
+  "source_commit": "190e64717e2a5d335bbd8da204bf60b549ecb180",
+  "ci_url": "https://github.com/AmandaAZ04/dulce_arte_eva4/actions/runs/46798810500",
+  "ci_tests": 54,
+  "ci_result": "success",
+  "isolated_restore_round_trip": "passed",
+  "isolated_restore_undo": "passed",
+  "public_api_checks": {
+    "count": 14,
+    "result": "passed",
+    "anonymous_denied": 401,
+    "csrf_required": 403,
+    "wrong_password_denied": 403,
+    "create": 201,
+    "download": 200,
+    "explicit_restore_confirmation_required": 400,
+    "import": 201,
+    "corrupted_archive_rejected": 400,
+    "business_data_unchanged": true
+  },
+  "production_restore_executed": false,
+  "manual_backup_scope": "Tablas del negocio; conserva cuentas, credenciales, permisos y sesiones.",
+  "automatic_infrastructure_backups": "RDS permanece separado del mecanismo portátil.",
+  "sast": {
+    "issues": 1,
+    "hotspots": 0,
+    "quality_gate": "OK",
+    "note": "S4502 del retorno Webpay permanece revisada y justificada; sin hallazgos nuevos en la funcionalidad de respaldos."
+  }
+}
