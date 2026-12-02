@@ -56,3 +56,5 @@ api.test_backups incluye controles de permisos, contraseña, CSRF, confirmación
 - https://cryptography.io/en/stable/fernet/
 - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
 - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html
+
+La publicación de estáticos en S3 utiliza PutObject y conserva el versionado. No necesita permiso DeleteObject para actualizar archivos.

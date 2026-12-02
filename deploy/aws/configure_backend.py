@@ -31,9 +31,13 @@ def main():
     env_file.write_text(''.join(f'{key}={value}\n' for key, value in values.items()))
     os.environ.update(values)
     python = str(ROOT / '.venv/bin/python')
-    for arguments in [['manage.py', 'migrate', '--noinput'], ['manage.py', 'cargar_demo'],
-                      ['manage.py', 'collectstatic', '--noinput'], ['manage.py', 'check', '--deploy']]:
+    for arguments in [['manage.py', 'migrate', '--noinput'], ['manage.py', 'cargar_demo']]:
         subprocess.run([python, *arguments], cwd=ROOT, check=True)
+    if values.get('AWS_STORAGE_BUCKET_NAME'):
+        subprocess.run([python, str(ROOT / 'scripts/publish_static.py')], cwd=ROOT, check=True)
+    else:
+        subprocess.run([python, 'manage.py', 'collectstatic', '--noinput'], cwd=ROOT, check=True)
+    subprocess.run([python, 'manage.py', 'check', '--deploy'], cwd=ROOT, check=True)
     # El servicio no necesita escribir en el código ni en sus secretos.
     Path('/etc/systemd/system/dulce-arte.service').write_text('''[Unit]
 Description=Dulce Arte API EVA4
